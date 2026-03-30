@@ -33,7 +33,7 @@ import { useTranslation } from 'react-i18next';
 
 const TMDB_API_KEY_STORAGE_KEY = 'tmdb_api_key';
 const USE_CUSTOM_TMDB_API_KEY = 'use_custom_tmdb_api_key';
-const TMDB_API_KEY = '439c478a771f35c05022f9feabcca01c';
+const TMDB_API_KEY = process.env.EXPO_PUBLIC_TMDB_API_KEY || '';
 
 // Define example shows with their IMDB IDs and TMDB IDs
 const EXAMPLE_SHOWS = [
