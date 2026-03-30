@@ -186,16 +186,17 @@ const StreamCard = memo(({
 
   const isDebrid = streamInfo.isDebrid;
   return (
-    <TouchableOpacity
-      style={[
+    <Pressable
+      style={({ pressed }) => [
         styles.streamCard,
         isLoading && styles.streamCardLoading,
-        isDebrid && styles.streamCardHighlighted
+        isDebrid && styles.streamCardHighlighted,
+        pressed && Platform.OS === 'ios' && { opacity: 0.7 }
       ]}
       onPress={onPress}
       onLongPress={handleLongPress}
       disabled={isLoading}
-      activeOpacity={0.7}
+      android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
     >
       {/* Scraper Logo */}
       {showLogos && scraperLogo && (

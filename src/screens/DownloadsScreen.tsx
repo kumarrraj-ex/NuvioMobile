@@ -42,6 +42,14 @@ import { useScrollToTop } from '../contexts/ScrollToTopContext';
 const { height, width } = Dimensions.get('window');
 const isTablet = width >= 768;
 
+const getGridLayout = (screenWidth: number) => {
+  let numColumns = 1;
+  if (screenWidth >= 1200) numColumns = 3;
+  else if (screenWidth >= 768) numColumns = 2;
+  else numColumns = 1;
+  return { numColumns };
+};
+
 // Tablet-optimized poster sizes
 const HORIZONTAL_ITEM_WIDTH = isTablet ? width * 0.18 : width * 0.3;
 const HORIZONTAL_POSTER_HEIGHT = HORIZONTAL_ITEM_WIDTH * 1.5;
@@ -364,6 +372,7 @@ const DownloadsScreen: React.FC = () => {
   const [showRemoveAlert, setShowRemoveAlert] = useState(false);
   const [pendingRemoveItem, setPendingRemoveItem] = useState<DownloadItem | null>(null);
   const flatListRef = useRef<FlatList>(null);
+  const layout = useMemo(() => getGridLayout(width), [width]);
 
   // Scroll to top handler
   const scrollToTop = useCallback(() => {
@@ -688,6 +697,9 @@ const DownloadsScreen: React.FC = () => {
           style={{ backgroundColor: currentTheme.colors.darkBackground }}
           contentContainerStyle={styles.listContainer}
           showsVerticalScrollIndicator={false}
+          numColumns={layout.numColumns}
+          key={`downloads-list-${layout.numColumns}`}
+          columnWrapperStyle={layout.numColumns > 1 ? { gap: 16 } : undefined}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
@@ -789,6 +801,7 @@ const styles = StyleSheet.create({
     paddingBottom: isTablet ? 120 : 100, // Extra padding for tablet bottom nav
   },
   downloadItem: {
+    flex: 1,
     borderRadius: 16,
     padding: isTablet ? 20 : 16,
     marginBottom: isTablet ? 16 : 12,

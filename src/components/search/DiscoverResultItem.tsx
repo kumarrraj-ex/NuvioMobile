@@ -1,5 +1,5 @@
 import React, { useMemo, useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Dimensions, DeviceEventEmitter } from 'react-native';
+import { View, Text, Pressable, Dimensions, DeviceEventEmitter, Platform } from 'react-native';
 import { MaterialIcons, Feather } from '@expo/vector-icons';
 import FastImage from '@d11/react-native-fast-image';
 import { StreamingContent, catalogService } from '../../services/catalogService';
@@ -85,12 +85,14 @@ export const DiscoverResultItem = React.memo(({
     }, [item.id, item.type]);
 
     return (
-        <TouchableOpacity
-            style={[
+        <Pressable
+            style={({ pressed }) => [
                 styles.horizontalItem,
                 { width: itemWidth },
-                isGrid && styles.discoverGridItem
+                isGrid && styles.discoverGridItem,
+                pressed && Platform.OS === 'ios' && { opacity: 0.7 }
             ]}
+            android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
             onPress={() => {
                 navigation.navigate('Metadata', {
                     id: item.id,
@@ -152,7 +154,7 @@ export const DiscoverResultItem = React.memo(({
                     {item.year}
                 </Text>
             )}
-        </TouchableOpacity>
+        </Pressable>
     );
 });
 

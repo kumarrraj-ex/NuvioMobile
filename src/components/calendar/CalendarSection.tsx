@@ -4,7 +4,8 @@ import {
   Text, 
   StyleSheet, 
   ScrollView, 
-  TouchableOpacity, 
+  Pressable,
+  Platform,
   Dimensions 
 } from 'react-native';
 import { InteractionManager } from 'react-native';
@@ -42,13 +43,15 @@ const DayItem = ({
   onPress 
 }: DayItemProps) => {  const { currentTheme } = useTheme();
   return (
-  <TouchableOpacity 
-    style={[
-        styles.dayButton, 
+  <Pressable
+    style={({ pressed }) => [
+      styles.dayButton,
       today && styles.todayItem,
       isSelected && styles.selectedItem,
-      hasEvents && styles.dayWithEvents
+      hasEvents && styles.dayWithEvents,
+      pressed && Platform.OS === 'ios' && { opacity: 0.7 }
     ]} 
+    android_ripple={{ color: 'rgba(255, 255, 255, 0.2)', borderless: true }}
     onPress={() => onPress(date)}
   >
     <Text style={[
@@ -62,7 +65,7 @@ const DayItem = ({
     {hasEvents && (
         <View style={[styles.eventIndicator, { backgroundColor: currentTheme.colors.primary }]} />
     )}
-  </TouchableOpacity>
+  </Pressable>
 );
 };
 
@@ -164,14 +167,16 @@ export const CalendarSection: React.FC<CalendarSectionProps> = ({
           const hasEvents = datesWithEpisodes[format(day, 'yyyy-MM-dd')] || false;
 
           return (
-            <TouchableOpacity
+            <Pressable
               key={day.toISOString()}
-              style={[
+              style={({ pressed }) => [
                 styles.dayButton,
                 isCurrentDay && [styles.todayItem, { backgroundColor: currentTheme.colors.primary + '30', borderColor: currentTheme.colors.primary }],
                 isSelected && [styles.selectedItem, { backgroundColor: currentTheme.colors.primary + '60', borderColor: currentTheme.colors.primary }],
-                hasEvents && styles.dayWithEvents
+                hasEvents && styles.dayWithEvents,
+                pressed && Platform.OS === 'ios' && { opacity: 0.7 }
               ]}
+              android_ripple={{ color: 'rgba(255, 255, 255, 0.2)', borderless: true }}
               onPress={() => handleDateSelect(day)}
             >
               <Text
@@ -188,7 +193,7 @@ export const CalendarSection: React.FC<CalendarSectionProps> = ({
               {hasEvents && (
                 <View style={[styles.eventDot, { backgroundColor: currentTheme.colors.primary }]} />
               )}
-            </TouchableOpacity>
+            </Pressable>
           );
         })}
       </View>
@@ -198,23 +203,25 @@ export const CalendarSection: React.FC<CalendarSectionProps> = ({
   return (
     <View style={[styles.container, { backgroundColor: currentTheme.colors.darkBackground }]}>
       <View style={[styles.header, { borderBottomColor: currentTheme.colors.border }]}>
-        <TouchableOpacity 
+        <Pressable
           onPress={goToPreviousMonth}
-          style={styles.headerButton}
+          style={({ pressed }) => [styles.headerButton, pressed && Platform.OS === 'ios' && { opacity: 0.5 }]}
+          android_ripple={{ color: 'rgba(255, 255, 255, 0.2)', borderless: true }}
         >
           <MaterialIcons name="chevron-left" size={24} color={currentTheme.colors.text} />
-        </TouchableOpacity>
+        </Pressable>
         
         <Text style={[styles.headerTitle, { color: currentTheme.colors.text }]}>
           {format(currentDate, 'MMMM yyyy')}
         </Text>
         
-        <TouchableOpacity 
+        <Pressable
           onPress={goToNextMonth}
-          style={styles.headerButton}
+          style={({ pressed }) => [styles.headerButton, pressed && Platform.OS === 'ios' && { opacity: 0.5 }]}
+          android_ripple={{ color: 'rgba(255, 255, 255, 0.2)', borderless: true }}
         >
           <MaterialIcons name="chevron-right" size={24} color={currentTheme.colors.text} />
-        </TouchableOpacity>
+        </Pressable>
       </View>
       
       <View style={styles.weekDaysContainer}>

@@ -928,11 +928,22 @@ const MainTabs = () => {
   };
 
   // iOS: Use native bottom tabs (@bottom-tabs/react-navigation)
-  if (Platform.OS === 'ios') {
+  if (Platform.OS === 'ios' || Platform.OS === 'android') {
     // Dynamically require to avoid impacting Android bundle
     const { createNativeBottomTabNavigator } = require('@bottom-tabs/react-navigation');
     const IOSTab = createNativeBottomTabNavigator();
     const downloadsEnabled = appSettings?.enableDownloads !== false;
+
+    const getTabIcon = (route: string) => {
+      switch (route) {
+        case 'Home': return { sfSymbol: 'house', materialName: 'home' };
+        case 'Library': return { sfSymbol: 'heart', materialName: 'heart' };
+        case 'Search': return { sfSymbol: 'magnifyingglass', materialName: 'magnify' };
+        case 'Downloads': return { sfSymbol: 'arrow.down.circle', materialName: 'download' };
+        case 'Settings': return { sfSymbol: 'gear', materialName: 'cog' };
+        default: return { sfSymbol: 'circle', materialName: 'circle' };
+      }
+    };
 
     return (
       <View style={{ flex: 1, backgroundColor: currentTheme.colors.darkBackground }}>
@@ -960,7 +971,7 @@ const MainTabs = () => {
             component={HomeScreen}
             options={{
               title: t('navigation.home'),
-              tabBarIcon: () => ({ sfSymbol: 'house' }),
+              tabBarIcon: () => Platform.OS === 'ios' ? { sfSymbol: 'house' } : getTabIcon('Home').materialName as any,
               freezeOnBlur: true,
             }}
             listeners={({ navigation }: { navigation: any }) => ({
@@ -976,7 +987,7 @@ const MainTabs = () => {
             component={LibraryScreen}
             options={{
               title: t('navigation.library'),
-              tabBarIcon: () => ({ sfSymbol: 'heart' }),
+              tabBarIcon: () => Platform.OS === 'ios' ? { sfSymbol: 'heart' } : getTabIcon('Library').materialName as any,
             }}
             listeners={({ navigation }: { navigation: any }) => ({
               tabPress: (e: any) => {
@@ -991,7 +1002,7 @@ const MainTabs = () => {
             component={SearchScreen}
             options={{
               title: t('navigation.search'),
-              tabBarIcon: () => ({ sfSymbol: 'magnifyingglass' }),
+              tabBarIcon: () => Platform.OS === 'ios' ? { sfSymbol: 'magnifyingglass' } : getTabIcon('Search').materialName as any,
             }}
             listeners={({ navigation }: { navigation: any }) => ({
               tabPress: (e: any) => {
@@ -1018,7 +1029,7 @@ const MainTabs = () => {
               component={DownloadsScreen}
               options={{
                 title: t('navigation.downloads'),
-                tabBarIcon: () => ({ sfSymbol: 'arrow.down.circle' }),
+                tabBarIcon: () => Platform.OS === 'ios' ? { sfSymbol: 'arrow.down.circle' } : getTabIcon('Downloads').materialName as any,
               }}
               listeners={({ navigation }: { navigation: any }) => ({
                 tabPress: (e: any) => {
@@ -1034,7 +1045,7 @@ const MainTabs = () => {
             component={SettingsScreen}
             options={{
               title: t('navigation.settings'),
-              tabBarIcon: () => ({ sfSymbol: 'gear' }),
+              tabBarIcon: () => Platform.OS === 'ios' ? { sfSymbol: 'gear' } : getTabIcon('Settings').materialName as any,
             }}
             listeners={({ navigation }: { navigation: any }) => ({
               tabPress: (e: any) => {
@@ -1265,9 +1276,9 @@ const InnerNavigator = ({ initialRouteName }: { initialRouteName?: keyof RootSta
               headerShown: false,
               // Freeze non-focused stack screens to prevent background re-renders (e.g., SeriesContent behind player)
               freezeOnBlur: true,
-              // Use default animation for Android (consistent non-slide transition), slide_from_right for iOS
-              animation: Platform.OS === 'android' ? 'default' : 'slide_from_right',
-              animationDuration: Platform.OS === 'android' ? 250 : 300,
+              // WhatsApp-like slide-from-right for Android, slide_from_right for iOS
+              animation: 'slide_from_right',
+              animationDuration: Platform.OS === 'android' ? 200 : 300,
               // Ensure consistent background during transitions
               contentStyle: {
                 backgroundColor: currentTheme.colors.darkBackground,
