@@ -4,6 +4,14 @@ plugins {
 }
 
 android {
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
+        }
+    }
     namespace = "space.nuvioapp.rewrite"
     compileSdk = 34
 
