@@ -320,15 +320,26 @@ export async function mergeTraktContinueWatching({
   }
 
   // ─── 7. Build in-progress ContinueWatchingItems ───
-  const traktBatch: ContinueWatchingItem[] = [];
   const inProgressSeriesIds = new Set<string>();
 
-  for (const entry of dedupedInProgress) {
-    if (recentlyRemoved.has(`${entry.contentType}:${entry.contentId}`)) continue;
+  const inProgressMetadataResults = await Promise.all(
+    dedupedInProgress.map(async (entry) => {
+      if (recentlyRemoved.has(`${entry.contentType}:${entry.contentId}`)) {
+        return null;
+      }
+      const type = entry.contentType === 'movie' ? 'movie' : 'series';
+      const cachedData = await getCachedMetadata(type, entry.contentId);
+      if (!cachedData?.basicContent) {
+        return null;
+      }
+      return { entry, cachedData, type };
+    })
+  );
 
-    const type = entry.contentType === 'movie' ? 'movie' : 'series';
-    const cachedData = await getCachedMetadata(type, entry.contentId);
-    if (!cachedData?.basicContent) continue;
+  const traktBatch: ContinueWatchingItem[] = [];
+  for (const res of inProgressMetadataResults) {
+    if (!res) continue;
+    const { entry, cachedData, type } = res;
 
     if (entry.contentType === 'series') {
       inProgressSeriesIds.add(entry.contentId);
@@ -473,13 +484,27 @@ export async function mergeTraktContinueWatching({
   // ─── 11. Resolve next episodes for each seed ───
   const localWatchedMap = await localWatchedShowsMapPromise;
 
-  for (const seed of topSeeds) {
+  const nextUpMetadataResults = await Promise.all(
+    topSeeds.map(async (seed) => {
+      try {
+        if (!seed.season || !seed.episode) return null;
+
+        const cachedData = await getCachedMetadata('series', seed.contentId);
+        if (!cachedData?.basicContent || !cachedData.metadata?.videos) return null;
+
+        return { seed, cachedData };
+      } catch (err) {
+        logger.warn(`[TraktCW]   UP-NEXT METADATA ERROR: ${seed.contentId}`, err);
+        return null;
+      }
+    })
+  );
+
+  for (const res of nextUpMetadataResults) {
+    if (!res) continue;
+    const { seed, cachedData } = res;
+
     try {
-      if (!seed.season || !seed.episode) continue;
-
-      const cachedData = await getCachedMetadata('series', seed.contentId);
-      if (!cachedData?.basicContent || !cachedData.metadata?.videos) continue;
-
       const watchedEpisodeSet = watchedEpisodeSetByShow.get(seed.contentId) ?? new Set<string>();
       const nextEpisodeResult = findNextEpisode(
         seed.season,
@@ -511,7 +536,7 @@ export async function mergeTraktContinueWatching({
         logger.log(`[TraktCW]   UP-NEXT DROPPED: ${seed.contentId} seed=S${seed.season}E${seed.episode} — no next episode found (no videos or all watched)`);
       }
     } catch (err) {
-      logger.warn(`[TraktCW]   UP-NEXT ERROR: ${seed.contentId}`, err);
+      logger.warn(`[TraktCW]   UP-NEXT RESOLVE ERROR: ${seed.contentId}`, err);
     }
   }
 
