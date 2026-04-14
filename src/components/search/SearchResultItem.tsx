@@ -2,7 +2,7 @@ import React, { useMemo, useEffect, useState } from 'react';
 import {
     View,
     Text,
-    TouchableOpacity,
+    Pressable,
     StyleSheet,
     DeviceEventEmitter,
     Dimensions,
@@ -96,12 +96,14 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = React.memo(({
     const borderRadius = settings.posterBorderRadius ?? 12;
 
     return (
-        <TouchableOpacity
-            style={[
+        <Pressable
+            style={({ pressed }) => [
                 styles.horizontalItem,
                 { width: itemWidth },
-                isGrid && styles.discoverGridItem
+                isGrid && styles.discoverGridItem,
+                pressed && Platform.OS === 'ios' && { opacity: 0.7 }
             ]}
+            android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
             onPress={() => onPress(item)}
             onLongPress={() => onLongPress(item)}
             delayLongPress={300}
@@ -152,7 +154,7 @@ export const SearchResultItem: React.FC<SearchResultItemProps> = React.memo(({
                     {item.year}
                 </Text>
             )}
-        </TouchableOpacity>
+        </Pressable>
     );
 });
 

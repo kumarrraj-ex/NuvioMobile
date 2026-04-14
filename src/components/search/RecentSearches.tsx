@@ -2,9 +2,11 @@ import React from 'react';
 import {
     View,
     Text,
+    Pressable,
     TouchableOpacity,
     StyleSheet,
     Keyboard,
+    Platform,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -49,9 +51,13 @@ export const RecentSearches: React.FC<RecentSearchesProps> = ({
                 Recent Searches
             </Text>
             {recentSearches.map((search, index) => (
-                <TouchableOpacity
+                <Pressable
                     key={index}
-                    style={styles.searchItem}
+                    style={({ pressed }) => [
+                        styles.searchItem,
+                        pressed && Platform.OS === 'ios' && { opacity: 0.7 }
+                    ]}
+                    android_ripple={{ color: 'rgba(255, 255, 255, 0.1)' }}
                     onPress={() => handlePress(search)}
                 >
                     <MaterialIcons
@@ -63,14 +69,18 @@ export const RecentSearches: React.FC<RecentSearchesProps> = ({
                     <Text style={[styles.searchText, { color: currentTheme.colors.white }]}>
                         {search}
                     </Text>
-                    <TouchableOpacity
+                    <Pressable
                         onPress={() => handleDelete(index)}
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                        style={styles.deleteButton}
+                        style={({ pressed }) => [
+                            styles.deleteButton,
+                            pressed && Platform.OS === 'ios' && { opacity: 0.5 }
+                        ]}
+                        android_ripple={{ color: 'rgba(255, 255, 255, 0.2)', borderless: true }}
                     >
                         <MaterialIcons name="close" size={16} color={currentTheme.colors.lightGray} />
-                    </TouchableOpacity>
-                </TouchableOpacity>
+                    </Pressable>
+                </Pressable>
             ))}
         </View>
     );

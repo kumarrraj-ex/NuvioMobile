@@ -3,6 +3,7 @@ import {
     View,
     Text,
     StyleSheet,
+    Pressable,
     TouchableOpacity,
     StatusBar,
     Platform,
@@ -131,17 +132,17 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
                     >
                         <View style={styles.headerContent}>
                             {showBackButton ? (
-                                <TouchableOpacity
-                                    style={styles.backButton}
+                                <Pressable
+                                    style={({ pressed }) => [styles.backButton, pressed && Platform.OS === 'ios' && { opacity: 0.5 }]}
                                     onPress={onBackPress}
-                                    activeOpacity={0.7}
+                                    android_ripple={{ color: 'rgba(255, 255, 255, 0.2)', borderless: true }}
                                 >
                                     <IconComponent
                                         name={backIconName as any}
                                         size={24}
                                         color={currentTheme.colors.text}
                                     />
-                                </TouchableOpacity>
+                                </Pressable>
                             ) : null}
 
                             {titleComponent ? (
@@ -164,17 +165,17 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({
                             {rightActionComponent ? (
                                 <View style={styles.rightActionContainer}>{rightActionComponent}</View>
                             ) : rightActionIcon && onRightActionPress ? (
-                                <TouchableOpacity
-                                    style={styles.rightActionButton}
+                                <Pressable
+                                    style={({ pressed }) => [styles.rightActionButton, pressed && Platform.OS === 'ios' && { opacity: 0.5 }]}
                                     onPress={onRightActionPress}
-                                    activeOpacity={0.7}
+                                    android_ripple={{ color: 'rgba(255, 255, 255, 0.2)', borderless: true }}
                                 >
                                     <IconComponent
                                         name={rightActionIcon as any}
                                         size={24}
                                         color={currentTheme.colors.text}
                                     />
-                                </TouchableOpacity>
+                                </Pressable>
                             ) : (
                                 <View style={styles.rightActionPlaceholder} />
                             )}
