@@ -111,8 +111,23 @@ class MMKVStorage {
     try {
       const results: [string, string | null][] = [];
       for (const key of keys) {
+        // Check cache first
+        const cached = this.getCached(key);
+        if (cached !== null) {
+          results.push([key, cached]);
+          continue;
+        }
+
+        // Read from storage
         const value = this.storage.getString(key);
-        results.push([key, value ?? null]);
+        const result = value ?? null;
+
+        // Cache the result
+        if (result !== null) {
+          this.setCached(key, result);
+        }
+
+        results.push([key, result]);
       }
       return results;
     } catch (error) {
@@ -170,6 +185,8 @@ class MMKVStorage {
     try {
       for (const [key, value] of keyValuePairs) {
         this.storage.set(key, value);
+        // Update cache immediately
+        this.setCached(key, value);
       }
     } catch (error) {
       logger.error('[MMKVStorage] Error in multiSet:', error);
@@ -182,6 +199,8 @@ class MMKVStorage {
         if (this.storage.contains(key)) {
           this.storage.remove(key);
         }
+        // Invalidate cache
+        this.invalidateCache(key);
       }
     } catch (error) {
       logger.error('[MMKVStorage] Error in multiRemove:', error);

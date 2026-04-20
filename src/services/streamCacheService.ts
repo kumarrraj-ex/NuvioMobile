@@ -131,8 +131,8 @@ class StreamCacheService {
       const allKeys = await mmkvStorage.getAllKeys();
       const cacheKeys = allKeys.filter(key => key.startsWith(CACHE_KEY_PREFIX));
       
-      for (const key of cacheKeys) {
-        await mmkvStorage.removeItem(key);
+      if (cacheKeys.length > 0) {
+        await mmkvStorage.multiRemove(cacheKeys);
       }
       
       logger.log(`🧹 [StreamCache] Cleared ${cacheKeys.length} cached streams`);
@@ -157,13 +157,18 @@ class StreamCacheService {
       const allKeys = await mmkvStorage.getAllKeys();
       const cacheKeys = allKeys.filter((key: string) => key.startsWith(CACHE_KEY_PREFIX));
       
+      if (cacheKeys.length === 0) {
+        return { totalCached: 0, expiredCount: 0, validCount: 0 };
+      }
+
       let expiredCount = 0;
       let validCount = 0;
       const now = Date.now();
 
-      for (const key of cacheKeys) {
+      const multiData = await mmkvStorage.multiGet(cacheKeys);
+
+      for (const [_, cachedData] of multiData) {
         try {
-          const cachedData = await mmkvStorage.getItem(key);
           if (cachedData) {
             const cacheEntry: StreamCacheEntry = JSON.parse(cachedData);
             if (now > cacheEntry.expiresAt) {
